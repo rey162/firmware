@@ -90,11 +90,11 @@ void InputHandler(void) {
 
     // Navigasi arah dengan delay 180ms agar tidak ngebut
     if (now - lastMove > 180) {
-        if (yVal < 800) {
+        if (yVal > 3300) {
             UpPress = true;
             AnyKeyPress = true;
             lastMove = now;
-        } else if (yVal > 3300) {
+        } else if (yVal < 800) {
             DownPress = true;
             AnyKeyPress = true;
             lastMove = now;
