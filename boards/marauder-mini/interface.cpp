@@ -76,24 +76,50 @@ void _setBrightness(uint8_t brightval) {
 void InputHandler(void) {
 #ifdef HAS_JOYSTICK
     static bool joyInit = false;
+    static unsigned long lastMove = 0;
+    static unsigned long lastClick = 0;
+
     if (!joyInit) {
         pinMode(JOY_BTN, INPUT_PULLUP);
         joyInit = true;
     }
+
+    unsigned long now = millis();
     int xVal = analogRead(JOY_X);
     int yVal = analogRead(JOY_Y);
 
-    if (yVal < 1000) UpPress = true;
-    else if (yVal > 3000) DownPress = true;
+    // Navigasi arah dengan delay 180ms agar tidak ngebut
+    if (now - lastMove > 180) {
+        if (yVal < 800) {
+            UpPress = true;
+            AnyKeyPress = true;
+            lastMove = now;
+        } else if (yVal > 3300) {
+            DownPress = true;
+            AnyKeyPress = true;
+            lastMove = now;
+        } else if (xVal < 800) {
+            PrevPress = true;
+            AnyKeyPress = true;
+            lastMove = now;
+        } else if (xVal > 3300) {
+            NextPress = true;
+            AnyKeyPress = true;
+            lastMove = now;
+        }
+    }
 
-    if (xVal < 1000) PrevPress = true;
-    else if (xVal > 3000) NextPress = true;
-
-    if (digitalRead(JOY_BTN) == LOW) SelPress = true;
+    // Tombol klik tengah (SW) dengan debounce 250ms
+    if (digitalRead(JOY_BTN) == LOW && (now - lastClick > 250)) {
+        SelPress = true;
+        AnyKeyPress = true;
+        lastClick = now;
+    }
 #else
     hal_buttons_poll_5(buttonsCfg());
 #endif
 }
+
 
 /*********************************************************************
 ** Function: powerOff
