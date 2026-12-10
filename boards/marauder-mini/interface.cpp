@@ -73,7 +73,27 @@ void _setBrightness(uint8_t brightval) {
 ** Function: InputHandler
 ** Handles the variables PrevPress, NextPress, SelPress, AnyKeyPress and EscPress
 **********************************************************************/
-void InputHandler(void) { hal_buttons_poll_5(buttonsCfg()); }
+void InputHandler(void) {
+#ifdef HAS_JOYSTICK
+    static bool joyInit = false;
+    if (!joyInit) {
+        pinMode(JOY_BTN, INPUT_PULLUP);
+        joyInit = true;
+    }
+    int xVal = analogRead(JOY_X);
+    int yVal = analogRead(JOY_Y);
+
+    if (yVal < 1000) UpPress = true;
+    else if (yVal > 3000) DownPress = true;
+
+    if (xVal < 1000) PrevPress = true;
+    else if (xVal > 3000) NextPress = true;
+
+    if (digitalRead(JOY_BTN) == LOW) SelPress = true;
+#else
+    hal_buttons_poll_5(buttonsCfg());
+#endif
+}
 
 /*********************************************************************
 ** Function: powerOff
